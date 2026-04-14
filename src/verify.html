@@ -1,0 +1,592 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Verify Product - Fake Product Identification</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@4.6.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-color: #667eea;
+            --secondary-color: #764ba2;
+            --success-color: #48bb78;
+            --danger-color: #f56565;
+        }
+
+        body {
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+            min-height: 100vh;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        .navbar {
+            background: rgba(255, 255, 255, 0.95);
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .navbar-brand {
+            font-weight: 700;
+            color: var(--primary-color) !important;
+            font-size: 1.5rem;
+        }
+
+        .page-header {
+            padding: 40px 0;
+            color: white;
+            text-align: center;
+        }
+
+        .page-header h1 {
+            font-weight: 700;
+            margin-bottom: 10px;
+            font-size: 2.5rem;
+        }
+
+        .main-content {
+            padding: 40px 0;
+            min-height: 70vh;
+        }
+
+        .card {
+            border: none;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        }
+
+        .card-header {
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+            color: white;
+            border-radius: 15px 15px 0 0 !important;
+            border: none;
+            padding: 20px;
+        }
+
+        .card-header h5 {
+            margin: 0;
+            font-weight: 600;
+        }
+
+        .form-control {
+            border-radius: 8px;
+            border: 2px solid #e2e8f0;
+            padding: 10px 15px;
+            transition: border-color 0.3s ease;
+        }
+
+        .form-control:focus {
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 0.2rem rgba(102, 126, 234, 0.25);
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+            border: none;
+            padding: 12px 30px;
+            font-weight: 600;
+            border-radius: 8px;
+            transition: transform 0.2s ease;
+        }
+
+        .btn-primary:hover {
+            transform: scale(1.05);
+            color: white;
+            text-decoration: none;
+        }
+
+        .result-card {
+            border-radius: 15px;
+            padding: 30px;
+            text-align: center;
+            margin-top: 30px;
+            display: none;
+            animation: scaleIn 0.4s ease-out;
+        }
+
+        @keyframes scaleIn {
+            from {
+                opacity: 0;
+                transform: scale(0.9);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        .result-card.genuine {
+            background: linear-gradient(135deg, #48bb78 0%, #38a169 100%);
+            color: white;
+        }
+
+        .result-card.fake {
+            background: linear-gradient(135deg, #f56565 0%, #e53e3e 100%);
+            color: white;
+        }
+
+        .result-icon {
+            font-size: 4rem;
+            margin-bottom: 20px;
+        }
+
+        .result-title {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 15px;
+        }
+
+        .result-message {
+            font-size: 1.1rem;
+            opacity: 0.95;
+        }
+
+        .product-details {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            margin-top: 20px;
+            color: #2d3748;
+            text-align: left;
+        }
+
+        .detail-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .detail-item:last-child {
+            border-bottom: none;
+        }
+
+        .detail-label {
+            font-weight: 600;
+            color: var(--primary-color);
+        }
+
+        .detail-value {
+            color: #4a5568;
+            word-break: break-all;
+        }
+
+        .qr-code-section {
+            margin-top: 20px;
+            padding: 20px;
+            background: white;
+            border-radius: 15px;
+            display: none;
+        }
+
+        .qr-code-section.show {
+            display: block;
+        }
+
+        .alert {
+            border-radius: 10px;
+            border: none;
+            animation: slideIn 0.3s ease-out;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .network-status {
+            display: inline-block;
+            padding: 8px 15px;
+            border-radius: 20px;
+            background: #e2e8f0;
+            color: #2d3748;
+            font-size: 0.85rem;
+            margin-left: 10px;
+        }
+
+        .network-status.connected {
+            background: #c6f6d5;
+            color: #22543d;
+        }
+
+        .footer {
+            background: rgba(0, 0, 0, 0.1);
+            color: white;
+            padding: 30px 0;
+            margin-top: 50px;
+            text-align: center;
+        }
+
+        .info-box {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 15px;
+            padding: 20px;
+            margin-top: 30px;
+            color: #2d3748;
+        }
+
+        .info-box h6 {
+            color: var(--primary-color);
+            font-weight: 600;
+            margin-bottom: 10px;
+        }
+
+        .info-box ul {
+            margin: 0;
+            padding-left: 20px;
+        }
+
+        .info-box li {
+            margin-bottom: 8px;
+        }
+    </style>
+</head>
+<body>
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg navbar-light">
+        <div class="container">
+            <a class="navbar-brand" href="index.html">
+                <i class="fas fa-cube"></i> BlockChain Products
+            </a>
+            <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ml-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="index.html">
+                            <i class="fas fa-home"></i> Home
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="manufacturer.html">
+                            <i class="fas fa-factory"></i> Manufacturer
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="seller.html">
+                            <i class="fas fa-store"></i> Seller
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <span class="network-status" id="networkStatus">Disconnected</span>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Page Header -->
+    <div class="page-header">
+        <div class="container">
+            <h1>
+                <i class="fas fa-check-circle"></i> Verify Product Authenticity
+            </h1>
+            <p>Check if your product is genuine using blockchain technology</p>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main-content">
+        <div class="container">
+            <!-- Alerts -->
+            <div id="alertContainer"></div>
+
+            <!-- Verification Form -->
+            <div class="row justify-content-center">
+                <div class="col-lg-6">
+                    <div class="card">
+                        <div class="card-header">
+                            <h5>
+                                <i class="fas fa-search"></i> Enter Product ID to Verify
+                            </h5>
+                        </div>
+                        <div class="card-body">
+                            <form id="verifyForm">
+                                <div class="form-group">
+                                    <label for="verifyProductId" class="font-weight-bold">Product ID</label>
+                                    <input type="number" class="form-control" id="verifyProductId" placeholder="Enter Product ID" required>
+                                    <small class="form-text text-muted">Enter the unique product ID displayed on the packaging</small>
+                                </div>
+
+                                <button type="submit" class="btn btn-primary btn-block btn-lg" id="verifyBtn">
+                                    <i class="fas fa-check"></i> Verify Product
+                                </button>
+                            </form>
+
+                            <div class="info-box">
+                                <h6>
+                                    <i class="fas fa-lightbulb"></i> How to Use
+                                </h6>
+                                <ul>
+                                    <li>Find the Product ID on the product packaging</li>
+                                    <li>Enter the ID in the field above</li>
+                                    <li>Click "Verify Product"</li>
+                                    <li>Get instant authenticity result</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Result Section -->
+            <div class="row justify-content-center">
+                <div class="col-lg-8">
+                    <!-- Genuine Result -->
+                    <div class="result-card genuine" id="genuineResult">
+                        <div class="result-icon">
+                            <i class="fas fa-check-circle"></i>
+                        </div>
+                        <div class="result-title">GENUINE PRODUCT</div>
+                        <p class="result-message">
+                            ✓ This product is authentic and registered on the blockchain!
+                        </p>
+
+                        <!-- Product Details -->
+                        <div class="product-details">
+                            <div class="detail-item">
+                                <span class="detail-label">Product ID:</span>
+                                <span class="detail-value" id="detailProductId">-</span>
+                            </div>
+                            <div class="detail-item">
+                                <span class="detail-label">Product Name:</span>
+                                <span class="detail-value" id="detailProductName">-</span>
+                            </div>
+                            <div class="detail-item">
+                                <span class="detail-label">Manufacturer:</span>
+                                <span class="detail-value" id="detailManufacturer">-</span>
+                            </div>
+                            <div class="detail-item">
+                                <span class="detail-label">Current Owner:</span>
+                                <span class="detail-value" id="detailOwner">-</span>
+                            </div>
+                            <div class="detail-item">
+                                <span class="detail-label">Status:</span>
+                                <span class="detail-value" id="detailStatus">-</span>
+                            </div>
+                            <div class="detail-item">
+                                <span class="detail-label">Registration Date:</span>
+                                <span class="detail-value" id="detailDate">-</span>
+                            </div>
+                        </div>
+
+                        <!-- QR Code -->
+                        <div class="qr-code-section" id="qrCodeSection">
+                            <h6 class="mb-3">Product QR Code</h6>
+                            <img id="qrCode" src="" alt="Product QR Code" class="img-fluid" style="width: 250px;">
+                        </div>
+                    </div>
+
+                    <!-- Fake Result -->
+                    <div class="result-card fake" id="fakeResult">
+                        <div class="result-icon">
+                            <i class="fas fa-times-circle"></i>
+                        </div>
+                        <div class="result-title">FAKE PRODUCT</div>
+                        <p class="result-message">
+                            ✗ This product is NOT registered on the blockchain. It may be counterfeit!
+                        </p>
+                        <div style="margin-top: 20px;">
+                            <p style="font-size: 1.05rem;">
+                                <i class="fas fa-warning"></i> Please be cautious and contact the manufacturer directly.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Information Section -->
+            <div class="row mt-5">
+                <div class="col-lg-8 offset-lg-2">
+                    <div class="info-box">
+                        <h6>
+                            <i class="fas fa-shield-alt"></i> Why This Technology Matters
+                        </h6>
+                        <p>
+                            Blockchain technology provides an immutable record of product authenticity. 
+                            Once a product is registered on the blockchain, its information cannot be changed or deleted, 
+                            ensuring that consumers can trust the verification results.
+                        </p>
+                        <p>
+                            <strong>Benefits:</strong>
+                        </p>
+                        <ul>
+                            <li>Instant verification of product authenticity</li>
+                            <li>Complete transparency in supply chain</li>
+                            <li>Immutable record of product details</li>
+                            <li>Protection against counterfeit products</li>
+                            <li>No third-party intermediaries needed</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Recent Verifications Stats -->
+            <div class="row mt-4">
+                <div class="col-md-4 mb-3">
+                    <div class="card text-center">
+                        <div class="card-body">
+                            <h6 class="card-title">
+                                <i class="fas fa-cube" style="color: var(--primary-color);"></i> Total Products
+                            </h6>
+                            <p class="card-text" id="totalProductsCount" style="font-size: 1.5rem; font-weight: bold; color: var(--primary-color);">
+                                0
+                            </p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4 mb-3">
+                    <div class="card text-center">
+                        <div class="card-body">
+                            <h6 class="card-title">
+                                <i class="fas fa-check-circle" style="color: var(--success-color);"></i> Verifications
+                            </h6>
+                            <p class="card-text" id="verificationsCount" style="font-size: 1.5rem; font-weight: bold; color: var(--success-color);">
+                                0
+                            </p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4 mb-3">
+                    <div class="card text-center">
+                        <div class="card-body">
+                            <h6 class="card-title">
+                                <i class="fas fa-network-wired" style="color: var(--secondary-color);"></i> On Blockchain
+                            </h6>
+                            <p class="card-text" id="blockchainStatus" style="font-size: 1.5rem; font-weight: bold; color: var(--secondary-color);">
+                                Connected
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <p>&copy; 2024 Fake Product Identification System. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@4.6.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/web3@1.8.0/dist/web3.min.js"></script>
+    <script src="js/app.js"></script>
+    <script>
+        let verificationCount = 0;
+
+        // Initialize on page load
+        document.addEventListener('DOMContentLoaded', async function() {
+            await initWeb3();
+            updateNetworkStatus();
+            loadProductStats();
+        });
+
+        // Verify Product
+        document.getElementById('verifyForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const productId = document.getElementById('verifyProductId').value;
+
+            if (!productId || productId <= 0) {
+                showAlert('Please enter a valid Product ID', 'error');
+                return;
+            }
+
+            if (!contract) {
+                showAlert('Smart contract not loaded. Please refresh the page.', 'error');
+                return;
+            }
+
+            try {
+                document.getElementById('verifyBtn').disabled = true;
+                document.getElementById('verifyBtn').innerHTML = '<i class="fas fa-spinner fa-spin"></i> Verifying...';
+
+                // Call verifyProduct
+                const isGenuine = await contract.methods.verifyProduct(productId).call();
+
+                if (isGenuine) {
+                    // Get product details
+                    const product = await contract.methods.getProductDetails(productId).call();
+                    
+                    // Display genuine result
+                    document.getElementById('detailProductId').textContent = product.productId;
+                    document.getElementById('detailProductName').textContent = product.name;
+                    document.getElementById('detailManufacturer').textContent = product.manufacturer.substring(0, 10) + '...';
+                    document.getElementById('detailOwner').textContent = product.owner.substring(0, 10) + '...';
+                    document.getElementById('detailStatus').textContent = product.isSold ? 'Sold' : 'Available';
+                    document.getElementById('detailDate').textContent = new Date(product.createdAt * 1000).toLocaleDateString();
+                    
+                    // Show QR code
+                    document.getElementById('qrCode').src = `https://api.qrserver.com/v1/create-qr-code/?size=250x250&data=${productId}`;
+                    document.getElementById('qrCodeSection').classList.add('show');
+
+                    document.getElementById('genuineResult').style.display = 'block';
+                    document.getElementById('fakeResult').style.display = 'none';
+                    
+                    showAlert('✓ Product is GENUINE!', 'success');
+                } else {
+                    document.getElementById('genuineResult').style.display = 'none';
+                    document.getElementById('fakeResult').style.display = 'block';
+                    showAlert('✗ Product is FAKE or does not exist!', 'error');
+                }
+
+                verificationCount++;
+                document.getElementById('verificationsCount').textContent = verificationCount;
+
+            } catch (error) {
+                console.error('Error verifying product:', error);
+                showAlert('Error: ' + error.message, 'error');
+                document.getElementById('genuineResult').style.display = 'none';
+                document.getElementById('fakeResult').style.display = 'block';
+            } finally {
+                document.getElementById('verifyBtn').disabled = false;
+                document.getElementById('verifyBtn').innerHTML = '<i class="fas fa-check"></i> Verify Product';
+            }
+        });
+
+        // Load Product Statistics
+        async function loadProductStats() {
+            try {
+                if (!contract) return;
+                const totalProducts = await contract.methods.getTotalProducts().call();
+                document.getElementById('totalProductsCount').textContent = totalProducts;
+            } catch (error) {
+                console.error('Error loading stats:', error);
+            }
+        }
+
+        // Show Alert
+        function showAlert(message, type) {
+            const alertHTML = `
+                <div class="alert alert-${type === 'error' ? 'danger' : 'success'} alert-dismissible fade show" role="alert">
+                    <i class="fas fa-${type === 'error' ? 'times-circle' : 'check-circle'}"></i> ${message}
+                    <button type="button" class="close" data-dismiss="alert">
+                        <span>&times;</span>
+                    </button>
+                </div>
+            `;
+            document.getElementById('alertContainer').innerHTML = alertHTML;
+        }
+
+        // Update Network Status
+        function updateNetworkStatus() {
+            const statusElement = document.getElementById('networkStatus');
+            if (typeof window.ethereum !== 'undefined') {
+                statusElement.innerText = '●  Connected';
+                statusElement.classList.add('connected');
+            } else {
+                statusElement.innerText = '●  Disconnected';
+                statusElement.classList.add('disconnected');
+            }
+        }
+    </script>
+</body>
+</html>

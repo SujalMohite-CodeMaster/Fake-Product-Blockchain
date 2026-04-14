@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Seller Dashboard - Fake Product Identification</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@4.6.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-color: #667eea;
+            --secondary-color: #764ba2;
+            --success-color: #48bb78;
+            --danger-color: #f56565;
+        }
+
+        body {
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+            min-height: 100vh;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        .navbar {
+            background: rgba(255, 255, 255, 0.95);
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .navbar-brand {
+            font-weight: 700;
+            color: var(--primary-color) !important;
+            font-size: 1.5rem;
+        }
+
+        .page-header {
+            padding: 40px 0;
+            color: white;
+            text-align: center;
+        }
+
+        .page-header h1 {
+            font-weight: 700;
+            margin-bottom: 10px;
+            font-size: 2.5rem;
+        }
+
+        .main-content {
+            padding: 40px 0;
+            min-height: 70vh;
+        }
+
+        .card {
+            border: none;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            margin-bottom: 30px;
+        }
+
+        .card-header {
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+            color: white;
+            border-radius: 15px 15px 0 0 !important;
+            border: none;
+            padding: 20px;
+        }
+
+        .card-header h5 {
+            margin: 0;
+            font-weight: 600;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+            border: none;
+            padding: 10px 25px;
+            font-weight: 600;
+            border-radius: 8px;
+            transition: transform 0.2s ease;
+        }
+
+        .btn-primary:hover {
+            transform: scale(1.05);
+            color: white;
+            text-decoration: none;
+        }
+
+        .form-control {
+            border-radius: 8px;
+            border: 2px solid #e2e8f0;
+            padding: 10px 15px;
+            transition: border-color 0.3s ease;
+        }
+
+        .form-control:focus {
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 0.2rem rgba(102, 126, 234, 0.25);
+        }
+
+        .alert {
+            border-radius: 10px;
+            border: none;
+            animation: slideIn 0.3s ease-out;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .address-badge {
+            background: #f0f4ff;
+            color: var(--primary-color);
+            word-break: break-all;
+            font-family: monospace;
+            padding: 5px 10px;
+            border-radius: 5px;
+        }
+
+        .network-status {
+            display: inline-block;
+            padding: 8px 15px;
+            border-radius: 20px;
+            background: #e2e8f0;
+            color: #2d3748;
+            font-size: 0.85rem;
+            margin-left: 10px;
+        }
+
+        .network-status.connected {
+            background: #c6f6d5;
+            color: #22543d;
+        }
+
+        .status-message {
+            padding: 15px;
+            border-radius: 10px;
+            margin-top: 15px;
+        }
+
+        .status-message.unauthorized {
+            background: #fed7d7;
+            color: #742a2a;
+        }
+
+        .status-message.authorized {
+            background: #c6f6d5;
+            color: #22543d;
+        }
+
+        .footer {
+            background: rgba(0, 0, 0, 0.1);
+            color: white;
+            padding: 30px 0;
+            margin-top: 50px;
+            text-align: center;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: #718096;
+        }
+
+        .empty-state i {
+            font-size: 3rem;
+            color: #cbd5e0;
+            margin-bottom: 15px;
+        }
+    </style>
+</head>
+<body>
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg navbar-light">
+        <div class="container">
+            <a class="navbar-brand" href="index.html">
+                <i class="fas fa-cube"></i> BlockChain Products
+            </a>
+            <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ml-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="index.html">
+                            <i class="fas fa-home"></i> Home
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="manufacturer.html">
+                            <i class="fas fa-factory"></i> Manufacturer
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="verify.html">
+                            <i class="fas fa-check-circle"></i> Verify
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <span class="network-status" id="networkStatus">Disconnected</span>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Page Header -->
+    <div class="page-header">
+        <div class="container">
+            <h1>
+                <i class="fas fa-store"></i> Seller Dashboard
+            </h1>
+            <p>Manage your product sales and transactions</p>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main-content">
+        <div class="container">
+            <!-- Alerts -->
+            <div id="alertContainer"></div>
+
+            <!-- Account Info -->
+            <div class="row mb-4">
+                <div class="col-md-12">
+                    <div class="card">
+                        <div class="card-body">
+                            <h6 class="card-title mb-3">
+                                <i class="fas fa-wallet"></i> Your Account
+                            </h6>
+                            <p class="card-text">
+                                <strong>Address:</strong> 
+                                <span class="address-badge" id="sellerAddress">Connecting...</span>
+                            </p>
+                            <p class="card-text">
+                                <strong>Seller Status:</strong> 
+                                <span class="badge" id="sellerStatus">Checking...</span>
+                            </p>
+                            <div id="statusMessage"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sell Product Section -->
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="card">
+                        <div class="card-header">
+                            <h5><i class="fas fa-exchange-alt"></i> Sell Product</h5>
+                        </div>
+                        <div class="card-body">
+                            <form id="sellProductForm">
+                                <div class="form-group">
+                                    <label for="productId" class="font-weight-bold">Product ID</label>
+                                    <input type="number" class="form-control" id="productId" min="1" placeholder="Enter Product ID" required>
+                                    <small class="form-text text-muted">The unique product ID registered on blockchain</small>
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="buyerAddress" class="font-weight-bold">Buyer's Wallet Address</label>
+                                    <input type="text" class="form-control" id="buyerAddress" placeholder="0x..." required>
+                                    <small class="form-text text-muted">Ethereum address of the buyer</small>
+                                </div>
+
+                                <button type="submit" class="btn btn-primary btn-block" id="sellProductBtn">
+                                    <i class="fas fa-check"></i> Mark as Sold
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Quick Info -->
+                <div class="col-md-6">
+                    <div class="card">
+                        <div class="card-header">
+                            <h5><i class="fas fa-info-circle"></i> Instructions</h5>
+                        </div>
+                        <div class="card-body">
+                            <ol>
+                                <li>Get approval from a manufacturer first</li>
+                                <li>Enter the Product ID you want to sell</li>
+                                <li>Enter the buyer's wallet address</li>
+                                <li>Click "Mark as Sold" to complete the transaction</li>
+                                <li>The product ownership will transfer on the blockchain</li>
+                            </ol>
+                            <div class="alert alert-info mt-3">
+                                <i class="fas fa-lightbulb"></i> <strong>Note:</strong> Make sure you have been approved as a seller by the product's manufacturer.
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sold Products History -->
+            <div class="row mt-4">
+                <div class="col-md-12">
+                    <div class="card">
+                        <div class="card-header">
+                            <h5><i class="fas fa-history"></i> Your Sales History</h5>
+                        </div>
+                        <div class="card-body">
+                            <div id="salesHistoryContainer">
+                                <div class="empty-state">
+                                    <i class="fas fa-inbox"></i>
+                                    <p>No sales history yet</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <p>&copy; 2024 Fake Product Identification System. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@4.6.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/web3@1.8.0/dist/web3.min.js"></script>
+    <script src="js/app.js"></script>
+    <script>
+        let accounts = [];
+
+        // Initialize on page load
+        document.addEventListener('DOMContentLoaded', async function() {
+            await initWeb3();
+            await getAccounts();
+            updateNetworkStatus();
+            checkSellerStatus();
+            loadSalesHistory();
+        });
+
+        // Get accounts
+        async function getAccounts() {
+            try {
+                if (typeof window.ethereum !== 'undefined') {
+                    accounts = await window.ethereum.request({ method: 'eth_requestAccounts' });
+                    document.getElementById('sellerAddress').textContent = accounts[0];
+                }
+            } catch (error) {
+                console.error('Error getting accounts:', error);
+                showAlert('Please connect MetaMask to continue', 'error');
+            }
+        }
+
+        // Check Seller Status
+        async function checkSellerStatus() {
+            try {
+                if (!contract || !accounts[0]) return;
+
+                const isApproved = await contract.methods.isApprovedSeller(accounts[0]).call();
+                const statusElement = document.getElementById('sellerStatus');
+                const statusMessage = document.getElementById('statusMessage');
+
+                if (isApproved) {
+                    statusElement.textContent = 'Approved';
+                    statusElement.classList.add('badge-success');
+                    statusMessage.innerHTML = '<div class="status-message authorized"><i class="fas fa-check-circle"></i> You are an approved seller! You can now sell products.</div>';
+                    document.getElementById('sellProductForm').style.display = 'block';
+                } else {
+                    statusElement.textContent = 'Not Approved';
+                    statusElement.classList.add('badge-danger');
+                    statusMessage.innerHTML = '<div class="status-message unauthorized"><i class="fas fa-exclamation-circle"></i> You are not an approved seller. Please ask a manufacturer to approve you.</div>';
+                    document.getElementById('sellProductForm').style.display = 'none';
+                }
+            } catch (error) {
+                console.error('Error checking seller status:', error);
+            }
+        }
+
+        // Sell Product
+        document.getElementById('sellProductForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const productId = document.getElementById('productId').value;
+            const buyerAddress = document.getElementById('buyerAddress').value.trim();
+
+            if (!productId || productId <= 0) {
+                showAlert('Please enter a valid Product ID', 'error');
+                return;
+            }
+
+            if (!web3.utils.isAddress(buyerAddress)) {
+                showAlert('Please enter a valid Ethereum address', 'error');
+                return;
+            }
+
+            if (!contract) {
+                showAlert('Smart contract not loaded. Please refresh the page.', 'error');
+                return;
+            }
+
+            try {
+                document.getElementById('sellProductBtn').disabled = true;
+                document.getElementById('sellProductBtn').innerHTML = '<i class="fas fa-spinner fa-spin"></i> Processing...';
+
+                // Check if product exists
+                const exists = await contract.methods.verifyProduct(productId).call();
+                if (!exists) {
+                    showAlert('Product does not exist on blockchain', 'error');
+                    return;
+                }
+
+                const tx = await contract.methods.sellProduct(productId, buyerAddress).send({
+                    from: accounts[0]
+                });
+
+                console.log('Product sold:', tx);
+                showAlert(`Product #${productId} sold successfully! Transaction: ${tx.transactionHash}`, 'success');
+                document.getElementById('sellProductForm').reset();
+                loadSalesHistory();
+
+            } catch (error) {
+                console.error('Error selling product:', error);
+                showAlert('Error: ' + error.message, 'error');
+            } finally {
+                document.getElementById('sellProductBtn').disabled = false;
+                document.getElementById('sellProductBtn').innerHTML = '<i class="fas fa-check"></i> Mark as Sold';
+            }
+        });
+
+        // Load Sales History
+        async function loadSalesHistory() {
+            try {
+                if (!contract || !accounts[0]) return;
+
+                const totalProducts = await contract.methods.getTotalProducts().call();
+                const salesHTML = [];
+
+                for (let i = 1; i <= totalProducts; i++) {
+                    const product = await contract.methods.getProductDetails(i).call();
+                    
+                    if (product.isSold) {
+                        salesHTML.push(`
+                            <tr>
+                                <td>
+                                    <strong>#${product.productId}</strong>
+                                </td>
+                                <td>${product.name}</td>
+                                <td>
+                                    <span class="badge badge-success">Sold</span>
+                                </td>
+                                <td>
+                                    <small>${new Date(product.createdAt * 1000).toLocaleDateString()}</small>
+                                </td>
+                                <td>
+                                    <small class="address-badge">${product.owner.substring(0, 10)}...</small>
+                                </td>
+                            </tr>
+                        `);
+                    }
+                }
+
+                const container = document.getElementById('salesHistoryContainer');
+                if (salesHTML.length > 0) {
+                    const table = `
+                        <div class="table-responsive">
+                            <table class="table">
+                                <thead>
+                                    <tr>
+                                        <th>Product ID</th>
+                                        <th>Product Name</th>
+                                        <th>Status</th>
+                                        <th>Date</th>
+                                        <th>Current Owner</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    ${salesHTML.join('')}
+                                </tbody>
+                            </table>
+                        </div>
+                    `;
+                    container.innerHTML = table;
+                } else {
+                    container.innerHTML = `
+                        <div class="empty-state">
+                            <i class="fas fa-inbox"></i>
+                            <p>No sales history yet</p>
+                        </div>
+                    `;
+                }
+            } catch (error) {
+                console.error('Error loading sales history:', error);
+            }
+        }
+
+        // Show Alert
+        function showAlert(message, type) {
+            const alertHTML = `
+                <div class="alert alert-${type === 'error' ? 'danger' : 'success'} alert-dismissible fade show" role="alert">
+                    <i class="fas fa-${type === 'error' ? 'exclamation-circle' : 'check-circle'}"></i> ${message}
+                    <button type="button" class="close" data-dismiss="alert">
+                        <span>&times;</span>
+                    </button>
+                </div>
+            `;
+            document.getElementById('alertContainer').innerHTML = alertHTML;
+        }
+
+        // Update Network Status
+        function updateNetworkStatus() {
+            const statusElement = document.getElementById('networkStatus');
+            if (typeof window.ethereum !== 'undefined') {
+                statusElement.innerText = '●  Connected';
+                statusElement.classList.add('connected');
+            } else {
+                statusElement.innerText = '●  Disconnected';
+                statusElement.classList.add('disconnected');
+            }
+        }
+    </script>
+</body>
+</html>
